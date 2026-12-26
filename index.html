@@ -1,0 +1,37 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quản lý hoàn tiền</title><style>
+body{font-family:system-ui,sans-serif;margin:0;background:#0f172a;color:#e2e8f0;padding:16px}
+h1{font-size:20px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.card{background:#1e293b;border-radius:12px;padding:14px}.card b{font-size:20px;display:block}
+table{width:100%;border-collapse:collapse;background:#1e293b;border-radius:12px;overflow:hidden;margin:12px 0}
+td,th{padding:10px;border-bottom:1px solid #334155;text-align:left}
+img{width:32px;height:32px;border-radius:50%;vertical-align:middle;margin-right:8px}
+small{color:#94a3b8}
+</style></head><body>
+<h1>Quản lý hoàn tiền Zalo</h1>
+<p><small id="updated">Đang tải số liệu…</small></p>
+<div class="cards" id="cards"></div>
+<h2>Người dùng</h2>
+<table><thead><tr><th>Tên Zalo</th><th>Link</th><th>Đơn</th><th>Chờ</th><th>Số dư</th><th>Đã hoàn</th></tr></thead>
+<tbody id="users"></tbody></table>
+<h2>Lệnh rút tiền</h2>
+<table><thead><tr><th>Tên</th><th>Số tiền</th><th>Trạng thái</th><th>Thời gian</th></tr></thead>
+<tbody id="withdrawals"></tbody></table>
+<script>
+const fmt=n=>(n||0).toLocaleString("vi-VN")+"đ";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+fetch("data.json?t="+Date.now()).then(r=>r.json()).then(d=>{
+  document.getElementById("updated").textContent="Cập nhật: "+new Date(d.updated*1000).toLocaleString("vi-VN");
+  const cards=[["Người dùng",d.totals.users],["Link đã đổi",d.totals.links],["Đơn ghi nhận",d.totals.orders],
+    ["Đang chờ đối soát",fmt(d.totals.pending)],["Số dư khách",fmt(d.totals.balance)],["Tổng đã hoàn",fmt(d.totals.earned)]];
+  document.getElementById("cards").innerHTML=cards.map(c=>`<div class="card">${c[0]}<b>${c[1]}</b></div>`).join("");
+  document.getElementById("users").innerHTML=d.users.map(u=>
+    `<tr><td>${u.avatar?`<img src="${esc(u.avatar)}" alt="">`:""}<b>${esc(u.name)}</b><br><small>…${esc(u.uid_tail)}</small></td>`+
+    `<td>${u.links}</td><td>${u.orders}</td><td>${fmt(u.pending)}</td><td>${fmt(u.balance)}</td><td>${fmt(u.earned)}</td></tr>`).join("")
+    ||'<tr><td colspan="6">Chưa có ai dùng</td></tr>';
+  document.getElementById("withdrawals").innerHTML=d.withdrawals.map(x=>
+    `<tr><td>${esc(x.name)}</td><td>${fmt(x.amount)}</td><td>${esc(x.status)}</td><td>${x.ts?new Date(x.ts*1000).toLocaleString("vi-VN"):""}</td></tr>`).join("")
+    ||'<tr><td colspan="4">Chưa có lệnh rút</td></tr>';
+}).catch(()=>{document.getElementById("updated").textContent="Chưa có số liệu, bot chưa đẩy lên.";});
+</script></body></html>

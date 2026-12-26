@@ -1,37 +1,73 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Quản lý hoàn tiền</title><style>
-body{font-family:system-ui,sans-serif;margin:0;background:#0f172a;color:#e2e8f0;padding:16px}
-h1{font-size:20px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
-.card{background:#1e293b;border-radius:12px;padding:14px}.card b{font-size:20px;display:block}
-table{width:100%;border-collapse:collapse;background:#1e293b;border-radius:12px;overflow:hidden;margin:12px 0}
-td,th{padding:10px;border-bottom:1px solid #334155;text-align:left}
-img{width:32px;height:32px;border-radius:50%;vertical-align:middle;margin-right:8px}
-small{color:#94a3b8}
-</style></head><body>
-<h1>Quản lý hoàn tiền Zalo</h1>
-<p><small id="updated">Đang tải số liệu…</small></p>
+<title>Hoàn Tiền Zalo — Quản lý</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Be Vietnam Pro",system-ui,sans-serif;color:#f8fafc;
+background:radial-gradient(900px 500px at 85% -10%,#f9731655,transparent 60%),
+radial-gradient(800px 500px at -10% 20%,#0ea5e955,transparent 60%),#0b1120;min-height:100vh;padding:22px 16px 40px}
+.wrap{max-width:980px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+h1{margin:0;font-size:clamp(24px,5vw,36px);font-weight:800;letter-spacing:-.5px}
+h1 span{background:linear-gradient(90deg,#fb923c,#f43f5e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#94a3b8;font-size:13px;margin-top:4px}
+.live{display:inline-flex;align-items:center;gap:7px;background:#ffffff14;border:1px solid #ffffff22;
+padding:7px 12px;border-radius:999px;font-size:12px;color:#cbd5e1}
+.dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 #22c55e88;animation:p 2s infinite}
+@keyframes p{70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.card{background:linear-gradient(160deg,#ffffff14,#ffffff08);border:1px solid #ffffff1f;border-radius:18px;
+padding:16px;backdrop-filter:blur(8px)}
+.card small{color:#94a3b8;font-size:12px;text-transform:uppercase;letter-spacing:.6px}
+.card b{display:block;font-size:26px;margin-top:6px;font-weight:800}
+.card.hot b{color:#fb923c}.card.good b{color:#4ade80}
+section{margin-top:26px}h2{font-size:17px;margin:0 0 12px}
+.panel{background:#ffffff0d;border:1px solid #ffffff1a;border-radius:18px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:#94a3b8;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.5px;
+padding:12px 14px;border-bottom:1px solid #ffffff1a}
+td{padding:12px 14px;border-bottom:1px solid #ffffff10;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.user{display:flex;align-items:center;gap:10px}.user img{width:38px;height:38px;border-radius:50%;object-fit:cover;
+border:2px solid #fb923c66}.user small{color:#64748b;display:block}
+.bar{height:6px;background:#ffffff14;border-radius:99px;margin-top:6px;min-width:70px}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#f97316,#f43f5e)}
+.money{font-weight:700;color:#fde68a}.empty{padding:22px;text-align:center;color:#94a3b8}
+.badge{background:#f9731626;color:#fdba74;border:1px solid #f9731655;padding:3px 9px;border-radius:999px;font-size:12px}
+@media(max-width:640px){th:nth-child(3),td:nth-child(3){display:none}td,th{padding:10px}}
+</style></head><body><div class="wrap">
+<header><div><h1>Hoàn Tiền <span>Zalo</span></h1>
+<div class="sub" id="updated">Đang tải số liệu…</div></div>
+<div class="live"><span class="dot"></span>Bot đang chạy</div></header>
 <div class="cards" id="cards"></div>
-<h2>Người dùng</h2>
-<table><thead><tr><th>Tên Zalo</th><th>Link</th><th>Đơn</th><th>Chờ</th><th>Số dư</th><th>Đã hoàn</th></tr></thead>
-<tbody id="users"></tbody></table>
-<h2>Lệnh rút tiền</h2>
+<section><h2>Người dùng dùng nhiều nhất</h2><div class="panel">
+<table><thead><tr><th>Tên Zalo</th><th>Link</th><th>Đơn</th><th>Chờ đối soát</th><th>Số dư</th><th>Đã hoàn</th></tr></thead>
+<tbody id="users"></tbody></table></div></section>
+<section><h2>Lệnh rút tiền</h2><div class="panel">
 <table><thead><tr><th>Tên</th><th>Số tiền</th><th>Trạng thái</th><th>Thời gian</th></tr></thead>
-<tbody id="withdrawals"></tbody></table>
-<script>
+<tbody id="withdrawals"></tbody></table></div></section>
+</div><script>
 const fmt=n=>(n||0).toLocaleString("vi-VN")+"đ";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 fetch("data.json?t="+Date.now()).then(r=>r.json()).then(d=>{
-  document.getElementById("updated").textContent="Cập nhật: "+new Date(d.updated*1000).toLocaleString("vi-VN");
-  const cards=[["Người dùng",d.totals.users],["Link đã đổi",d.totals.links],["Đơn ghi nhận",d.totals.orders],
-    ["Đang chờ đối soát",fmt(d.totals.pending)],["Số dư khách",fmt(d.totals.balance)],["Tổng đã hoàn",fmt(d.totals.earned)]];
-  document.getElementById("cards").innerHTML=cards.map(c=>`<div class="card">${c[0]}<b>${c[1]}</b></div>`).join("");
+  document.getElementById("updated").textContent="Cập nhật "+new Date(d.updated*1000).toLocaleString("vi-VN");
+  const cards=[["Người dùng",d.totals.users,""],["Link đã đổi",d.totals.links,"hot"],
+    ["Đơn ghi nhận",d.totals.orders,""],["Chờ đối soát",fmt(d.totals.pending),"hot"],
+    ["Số dư khách",fmt(d.totals.balance),""],["Tổng đã hoàn",fmt(d.totals.earned),"good"]];
+  document.getElementById("cards").innerHTML=cards.map(c=>
+    `<div class="card ${c[2]}"><small>${c[0]}</small><b>${c[1]}</b></div>`).join("");
+  const max=Math.max(1,...d.users.map(u=>u.links));
   document.getElementById("users").innerHTML=d.users.map(u=>
-    `<tr><td>${u.avatar?`<img src="${esc(u.avatar)}" alt="">`:""}<b>${esc(u.name)}</b><br><small>…${esc(u.uid_tail)}</small></td>`+
-    `<td>${u.links}</td><td>${u.orders}</td><td>${fmt(u.pending)}</td><td>${fmt(u.balance)}</td><td>${fmt(u.earned)}</td></tr>`).join("")
-    ||'<tr><td colspan="6">Chưa có ai dùng</td></tr>';
+    `<tr><td><div class="user">${u.avatar?`<img src="${esc(u.avatar)}" alt="">`:""}`+
+    `<div><b>${esc(u.name)}</b><small>UID …${esc(u.uid_tail)}</small></div></div></td>`+
+    `<td><b>${u.links}</b><div class="bar"><i style="width:${Math.round(u.links/max*100)}%"></i></div></td>`+
+    `<td>${u.orders}</td><td>${fmt(u.pending)}</td><td class="money">${fmt(u.balance)}</td><td>${fmt(u.earned)}</td></tr>`).join("")
+    ||'<tr><td colspan="6" class="empty">Chưa có ai dùng</td></tr>';
   document.getElementById("withdrawals").innerHTML=d.withdrawals.map(x=>
-    `<tr><td>${esc(x.name)}</td><td>${fmt(x.amount)}</td><td>${esc(x.status)}</td><td>${x.ts?new Date(x.ts*1000).toLocaleString("vi-VN"):""}</td></tr>`).join("")
-    ||'<tr><td colspan="4">Chưa có lệnh rút</td></tr>';
+    `<tr><td><b>${esc(x.name)}</b></td><td class="money">${fmt(x.amount)}</td>`+
+    `<td><span class="badge">${esc(x.status)}</span></td>`+
+    `<td>${x.ts?new Date(x.ts*1000).toLocaleString("vi-VN"):""}</td></tr>`).join("")
+    ||'<tr><td colspan="4" class="empty">Chưa có lệnh rút nào</td></tr>';
 }).catch(()=>{document.getElementById("updated").textContent="Chưa có số liệu, bot chưa đẩy lên.";});
 </script></body></html>

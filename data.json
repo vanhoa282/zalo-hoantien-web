@@ -1,1 +1,24 @@
-{"updated":0,"totals":{"users":0,"links":0,"orders":0,"pending":0,"balance":0,"earned":0},"users":[],"withdrawals":[]}
+{
+  "updated": 1798291994,
+  "totals": {
+    "users": 1,
+    "links": 7,
+    "orders": 0,
+    "pending": 0,
+    "balance": 0,
+    "earned": 0
+  },
+  "users": [
+    {
+      "name": "(Con) Chuột",
+      "avatar": "https://s120-26-ava-talk.zadn.vn/74/6f30bb5bb78b0bb9f94d839a2c6359ee.jpg?key=qmIwFFM9Ea-RWR_DFOsD9Q&time=1803475993",
+      "uid_tail": "4102",
+      "links": 7,
+      "orders": 0,
+      "pending": 0,
+      "balance": 0,
+      "earned": 0
+    }
+  ],
+  "withdrawals": []
+}
